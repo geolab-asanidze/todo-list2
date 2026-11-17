@@ -1,36 +1,18 @@
 import TaskCard from "./TaskCard";
 
-export default function TaskList() {
-  const allTasks = [
-    {
-      id: 1,
-      title: "პირველი ლექციის ჩატარება",
-      isCompleted: false,
-    },
-    {
-      id: 2,
-      title: "მეორე ლექციის ჩატარება",
-      isCompleted: false,
-    },
-    {
-      id: 3,
-      title: "დავალებების გასწორდება",
-      isCompleted: false,
-    },
-    {
-      id: 4,
-      title: "პრეზენტაციის მომზადება",
-      isCompleted: true,
-    },
-    {
-      id: 5,
-      title: "რესურსების მოძიება",
-      isCompleted: true,
-    },
-  ];
+export interface Task {
+  id: number;
+  title: string;
+  isCompleted: boolean;
+}
 
-  const completedCount = allTasks.filter((task) => task.isCompleted).length;
-  const totalCount = allTasks.length;
+interface TaskListProps {
+  tasks: Task[];
+}
+
+export default function TaskList({ tasks }: TaskListProps) {
+  const completedCount = tasks.filter((task) => task.isCompleted).length;
+  const totalCount = tasks.length;
   const percentage = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
   return (
@@ -50,13 +32,19 @@ export default function TaskList() {
         </div>
       </div>
 
-      {allTasks.map((task) => (
-        <TaskCard
-          key={task.id}
-          taskDetails={task.title}
-          completed={task.isCompleted}
-        />
-      ))}
+      {tasks.length > 0 ? (
+        tasks.map((task) => (
+          <TaskCard
+            key={task.id}
+            taskDetails={task.title}
+            completed={task.isCompleted}
+          />
+        ))
+      ) : (
+        <p style={{ textAlign: "center", color: "#94a3b8", padding: "16px 0" }}>
+          დავალება ვერ მოიძებნა
+        </p>
+      )}
     </div>
   );
 }
