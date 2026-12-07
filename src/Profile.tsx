@@ -1,9 +1,16 @@
 import { useState, useEffect } from "react";
+import axios from "axios";
+
+const api = axios.create({
+  baseURL: import.meta.env.VITE_API_URL, // http://localhost:3001
+});
 
 interface ApiUser {
-  id: number;
-  name: string;
-  username: string;
+  id?: number | string;
+  firstName: string;
+  lastName: string;
+  age: number;
+  position: string;
 }
 
 export default function Profile() {
@@ -19,16 +26,17 @@ export default function Profile() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const [newFirstName, setNewFirstName] = useState("");
+  const [newLastName, setNewLastName] = useState("");
+  const [newAge, setNewAge] = useState("");
+  const [newPosition, setNewPosition] = useState("");
+  const [isAddingUser, setIsAddingUser] = useState(false);
+  const [addUserError, setAddUserError] = useState<string | null>(null);
+
   useEffect(() => {
-    fetch("https://jsonplaceholder.typicode.com/users")
+    api.get<ApiUser[]>("/users")
       .then((res) => {
-        if (!res.ok) {
-          throw new Error("Failed to fetch users");
-        }
-        return res.json();
-      })
-      .then((data: ApiUser[]) => {
-        setUsers(data);
+        setUsers(res.data);
         setIsLoading(false);
       })
       .catch((err: unknown) => {
@@ -44,6 +52,55 @@ export default function Profile() {
     localStorage.setItem("profile_lastName", lastName.trim());
     setIsSaved(true);
     setTimeout(() => setIsSaved(false), 3000);
+  };
+
+  const handleAddUser = (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsAddingUser(true);
+    setAddUserError(null);
+
+    api.post<ApiUser>("/users", {
+      firstName: newFirstName.trim(),
+      lastName: newLastName.trim(),
+      age: Number(newAge),
+      position: newPosition.trim(),
+    })
+      .then((res) => {
+        const addedUser: ApiUser =
+          res.data && res.data.firstName
+            ? res.data
+            : {
+              firstName: newFirstName.trim(),
+              lastName: newLastName.trim(),
+              age: Number(newAge),
+              position: newPosition.trim(),
+            };
+        setUsers((prev) => [...prev, addedUser]);
+        setNewFirstName("");
+        setNewLastName("");
+        setNewAge("");
+        setNewPosition("");
+      })
+      .catch((err: unknown) => {
+        console.error(err);
+        if (axios.isAxiosError(err)) {
+          const data = err.response?.data as
+            | { message?: string; errors?: string[] }
+            | undefined;
+          if (data?.errors && data.errors.length > 0) {
+            setAddUserError(data.errors.join(", "));
+            return;
+          }
+          if (data?.message) {
+            setAddUserError(data.message);
+            return;
+          }
+        }
+        setAddUserError("მომხმარებლის დამატება ვერ მოხერხდა");
+      })
+      .finally(() => {
+        setIsAddingUser(false);
+      });
   };
 
   const hasSavedData = firstName.trim() !== "" || lastName.trim() !== "";
@@ -114,19 +171,97 @@ export default function Profile() {
       <div className="users-section">
         <h3 className="users-section-title">მომხმარებლების სია</h3>
 
+        <form className="profile-form" onSubmit={handleAddUser}>
+          <div className="form-group">
+            <label htmlFor="newFirstName" className="form-label">
+              სახელი
+            </label>
+            <input
+              id="newFirstName"
+              type="text"
+              className="form-input"
+              placeholder="მაგ: ნინო"
+              value={newFirstName}
+              onChange={(e) => setNewFirstName(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="newLastName" className="form-label">
+              გვარი
+            </label>
+            <input
+              id="newLastName"
+              type="text"
+              className="form-input"
+              placeholder="მაგ: კაპანაძე"
+              value={newLastName}
+              onChange={(e) => setNewLastName(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="newAge" className="form-label">
+              ასაკი
+            </label>
+            <input
+              id="newAge"
+              type="number"
+              className="form-input"
+              placeholder="მაგ: 25"
+              value={newAge}
+              onChange={(e) => setNewAge(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="newPosition" className="form-label">
+              პოზიცია
+            </label>
+            <input
+              id="newPosition"
+              type="text"
+              className="form-input"
+              placeholder="მაგ: დეველოპერი"
+              value={newPosition}
+              onChange={(e) => setNewPosition(e.target.value)}
+              required
+            />
+          </div>
+
+          <button
+            type="submit"
+            className="profile-save-btn"
+            disabled={isAddingUser}
+          >
+            {isAddingUser ? "ემატება..." : "მომხმარებლის დამატება"}
+          </button>
+        </form>
+
+        {addUserError && (
+          <p className="users-status-text error">{addUserError}</p>
+        )}
+
         {isLoading && <p className="users-status-text">იტვირთება...</p>}
         {error && <p className="users-status-text error">{error}</p>}
 
         {!isLoading && !error && (
           <div className="users-list">
-            {users.map((user) => (
-              <div key={user.id} className="user-item-card">
+            {users.map((user, index) => (
+              <div key={user.id ?? index} className="user-item-card">
                 <div className="user-avatar-mini">
-                  {user.name.charAt(0)}
+                  {user.firstName?.charAt(0) ?? ""}
                 </div>
                 <div className="user-item-details">
-                  <h4 className="user-name">{user.name}</h4>
-                  <p className="user-username">@{user.username}</p>
+                  <h4 className="user-name">
+                    {user.firstName} {user.lastName}
+                  </h4>
+                  <p className="user-username">
+                    {user.position} · {user.age} წლის
+                  </p>
                 </div>
               </div>
             ))}
