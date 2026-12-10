@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Routes, Route } from 'react-router';
+import { Routes, Route, Navigate } from 'react-router';
 import './App.css';
 import Header from './Header';
 import Footer from './Footer';
 import TaskList, { type Task } from './TaskList';
 import AddTask from './AddTask';
 import Profile from './Profile';
+import Auth from './Auth';
+import { AUTH_STATE_CHANGE_EVENT, getAuthRole } from './api';
 
 const initialTasks: Task[] = [
   {
@@ -38,6 +40,17 @@ const initialTasks: Task[] = [
 function App() {
   const [tasks, setTasks] = useState<Task[]>(initialTasks);
   const [searchQuery, setSearchQuery] = useState("");
+  const [role, setRole] = useState<string | null>(getAuthRole);
+
+  useEffect(() => {
+    const updateRole = () => setRole(getAuthRole());
+    window.addEventListener(AUTH_STATE_CHANGE_EVENT, updateRole);
+    window.addEventListener("storage", updateRole);
+    return () => {
+      window.removeEventListener(AUTH_STATE_CHANGE_EVENT, updateRole);
+      window.removeEventListener("storage", updateRole);
+    };
+  }, []);
 
   const handleAddTask = (title: string) => {
     const newTask: Task = {
@@ -54,27 +67,47 @@ function App() {
   );
 
   const total = tasks.length;
+  const canViewTasks = role === "admin" || role === "manager";
+
   useEffect(() => {
     document.title = `დავალებები: ${total}`;
   }, [total]);
 
   return (
     <div className="app-layout">
-      <Header searchQuery={searchQuery} onSearchChange={setSearchQuery} />
+      <Header
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        role={role}
+      />
 
       <main className="app-main">
         <div className="app-container">
           <Routes>
             <Route
               path="/"
-              element={
+              element={canViewTasks ? (
                 <>
                   <AddTask onAddTask={handleAddTask} />
                   <TaskList tasks={filteredTasks} />
                 </>
+              ) : (
+                <Navigate to="/auth" replace />
+              )}
+            />
+            <Route
+              path="/profile"
+              element={
+                role === "admin" ? (
+                  <Profile />
+                ) : canViewTasks ? (
+                  <Navigate to="/" replace />
+                ) : (
+                  <Navigate to="/auth" replace />
+                )
               }
             />
-            <Route path="/profile" element={<Profile />} />
+            <Route path="/auth" element={<Auth />} />
           </Routes>
         </div>
       </main>

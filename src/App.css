@@ -55,6 +55,13 @@
   font-weight: 600;
 }
 
+.logout-button {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
 /* App Title */
 .app-title {
   font-size: 26px;
@@ -321,6 +328,62 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
+}
+
+.auth-container {
+  padding: 32px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.auth-header {
+  text-align: center;
+}
+
+.auth-tabs {
+  display: flex;
+  padding: 4px;
+  background: #f1f5f9;
+  border-radius: 10px;
+}
+
+.auth-tab {
+  flex: 1;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #64748b;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.auth-tab.active {
+  background: #ffffff;
+  color: #047857;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+.auth-message {
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  text-align: center;
+}
+
+.auth-message.error {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.auth-message.success {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid rgba(16, 185, 129, 0.3);
 }
 
 .profile-header {
@@ -660,6 +723,31 @@
     background: #1e293b;
   }
 
+  .auth-tabs {
+    background: #0f172a;
+  }
+
+  .auth-tab {
+    color: #94a3b8;
+  }
+
+  .auth-tab.active {
+    background: #1e293b;
+    color: #6ee7b7;
+  }
+
+  .auth-message.error {
+    background: rgba(239, 68, 68, 0.12);
+    color: #fca5a5;
+    border-color: rgba(239, 68, 68, 0.3);
+  }
+
+  .auth-message.success {
+    background-color: rgba(16, 185, 129, 0.15);
+    color: #6ee7b7;
+    border-color: rgba(16, 185, 129, 0.3);
+  }
+
   .profile-card-preview {
     background: #0f172a;
     border-color: #334155;
@@ -712,6 +800,11 @@
   .profile-container {
     padding: 24px 16px;
   }
+
+  .auth-container {
+    padding: 24px 16px;
+  }
+
   .add-task-form {
     padding: 20px 16px 4px;
     flex-direction: column;
