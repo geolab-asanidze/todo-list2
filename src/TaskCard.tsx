@@ -1,12 +1,16 @@
 interface TaskCardProps {
-  taskDetails: string;
+  title: string;
+  description?: string;
   completed: boolean;
 }
 
-export default function TaskCard({ taskDetails, completed }: TaskCardProps) {
+export default function TaskCard({ title, description, completed }: TaskCardProps) {
   return (
     <div className={`task-card ${completed ? "completed" : "pending"}`}>
-      <h2 className="task-title">{taskDetails}</h2>
+      <div className="task-content">
+        <h2 className="task-title">{title}</h2>
+        {description && <p className="task-description">{description}</p>}
+      </div>
       <p className="task-status">
         {completed ? "დასრულებულია" : "არ არის დასრულებული"}
       </p>

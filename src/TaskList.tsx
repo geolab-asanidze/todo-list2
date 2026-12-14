@@ -1,17 +1,26 @@
 import TaskCard from "./TaskCard";
 
 export interface Task {
-  id: number;
+  id?: string | number;
   title: string;
-  isCompleted: boolean;
+  description?: string;
+  completed: boolean;
 }
 
 interface TaskListProps {
   tasks: Task[];
+  isLoading?: boolean;
+  isAdding?: boolean;
+  error?: string | null;
 }
 
-export default function TaskList({ tasks }: TaskListProps) {
-  const completedCount = tasks.filter((task) => task.isCompleted).length;
+export default function TaskList({
+  tasks,
+  isLoading = false,
+  isAdding = false,
+  error = null,
+}: TaskListProps) {
+  const completedCount = tasks.filter((task) => task.completed).length;
   const totalCount = tasks.length;
   const percentage = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
@@ -32,12 +41,40 @@ export default function TaskList({ tasks }: TaskListProps) {
         </div>
       </div>
 
-      {tasks.length > 0 ? (
-        tasks.map((task) => (
+      {error && (
+        <div className="task-error-banner" role="alert">
+          {error}
+        </div>
+      )}
+
+      {isAdding && (
+        <div className="task-card ai-generating-card" aria-live="polite">
+          <div className="ai-generating-header">
+            <span className="ai-spinner" aria-hidden="true" />
+            <span className="ai-generating-title">
+              AI აგენერირებს ამოცანის აღწერას...
+            </span>
+          </div>
+          <p className="ai-generating-subtitle">
+            გთხოვთ დაელოდოთ, პროცესს შეიძლება 1 წუთამდე დასჭირდეს
+          </p>
+          <div className="ai-skeleton-line" />
+          <div className="ai-skeleton-line short" />
+        </div>
+      )}
+
+      {isLoading ? (
+        <div className="task-loading-state">
+          <span className="ai-spinner" aria-hidden="true" />
+          <span>ამოცანები იტვირთება...</span>
+        </div>
+      ) : tasks.length > 0 ? (
+        tasks.map((task, index) => (
           <TaskCard
-            key={task.id}
-            taskDetails={task.title}
-            completed={task.isCompleted}
+            key={task.id ?? `${task.title}-${index}`}
+            title={task.title}
+            description={task.description}
+            completed={task.completed}
           />
         ))
       ) : (
